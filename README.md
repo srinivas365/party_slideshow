@@ -39,7 +39,8 @@ Open [http://localhost:3000](http://localhost:3000).
 - `POST /api/generate` — multipart `file` field
 - `GET /api/sessions/[id]` — session JSON
 
-Generated files are stored under `.data/sessions/` (gitignored). For production, point storage at object storage (Azure Blob, S3).
+- **Local:** files under `.data/sessions/` (gitignored).
+- **Vercel:** create a **Blob** store in the project (Storage tab). `BLOB_READ_WRITE_TOKEN` is injected automatically; disk storage does not work across serverless invocations.
 
 ## Cost
 

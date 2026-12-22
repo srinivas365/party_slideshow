@@ -1,23 +1,33 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getSessionTtlMs } from "@/lib/config";
+import {
+  assertBlobStorageConfigured,
+  blobAppendSessionImage,
+  blobCreateSession,
+  blobListSessionIds,
+  blobPruneExpiredSessions,
+  blobReadManifest,
+  blobReadSessionFile,
+  blobSessionExists,
+} from "@/lib/sessions/blob-store";
+import type {
+  GallerySlide,
+  SessionImageEntry,
+  SessionManifest,
+} from "@/lib/sessions/store-types";
 
-export type SessionImageEntry = {
-  index: number;
-  label: string;
-  variantId: string;
-  filename: string;
-};
-
-export type SessionManifest = {
-  id: string;
-  createdAt: string;
-  originalMimeType: string;
-  originalFilename: string;
-  images: SessionImageEntry[];
-};
+export type { GallerySlide, SessionImageEntry, SessionManifest };
 
 const DATA_ROOT = path.join(process.cwd(), ".data", "sessions");
+
+function useBlobStorage(): boolean {
+  if (process.env.BLOB_READ_WRITE_TOKEN?.trim()) return true;
+  if (process.env.VERCEL) {
+    assertBlobStorageConfigured();
+  }
+  return false;
+}
 
 export function sessionDir(sessionId: string): string {
   return path.join(DATA_ROOT, sessionId);
@@ -36,6 +46,10 @@ export async function createSession(
   originalBuffer: Buffer,
   originalMimeType: string,
 ): Promise<void> {
+  if (useBlobStorage()) {
+    return blobCreateSession(sessionId, originalBuffer, originalMimeType);
+  }
+
   const dir = sessionDir(sessionId);
   await ensureDir(dir);
 
@@ -64,6 +78,10 @@ export async function appendSessionImage(
   entry: SessionImageEntry,
   pngBuffer: Buffer,
 ): Promise<void> {
+  if (useBlobStorage()) {
+    return blobAppendSessionImage(sessionId, entry, pngBuffer);
+  }
+
   const dir = sessionDir(sessionId);
   await fs.writeFile(path.join(dir, entry.filename), pngBuffer);
   const manifest = await readManifest(sessionId);
@@ -74,11 +92,17 @@ export async function appendSessionImage(
 export async function readManifest(
   sessionId: string,
 ): Promise<SessionManifest> {
+  if (useBlobStorage()) {
+    return blobReadManifest(sessionId);
+  }
   const raw = await fs.readFile(manifestPath(sessionId), "utf8");
   return JSON.parse(raw) as SessionManifest;
 }
 
 export async function sessionExists(sessionId: string): Promise<boolean> {
+  if (useBlobStorage()) {
+    return blobSessionExists(sessionId);
+  }
   try {
     await fs.access(manifestPath(sessionId));
     return true;
@@ -91,12 +115,19 @@ export async function readSessionFile(
   sessionId: string,
   filename: string,
 ): Promise<Buffer> {
+  if (useBlobStorage()) {
+    return blobReadSessionFile(sessionId, filename);
+  }
   const filePath = path.join(sessionDir(sessionId), filename);
   await fs.access(filePath);
   return fs.readFile(filePath);
 }
 
 export async function pruneExpiredSessions(): Promise<void> {
+  if (useBlobStorage()) {
+    return blobPruneExpiredSessions();
+  }
+
   const ttl = getSessionTtlMs();
   const now = Date.now();
   let entries: string[];
@@ -124,28 +155,22 @@ export async function pruneExpiredSessions(): Promise<void> {
 export function contentTypeForFilename(filename: string): string {
   if (filename.endsWith(".png")) return "image/png";
   if (filename.endsWith(".webp")) return "image/webp";
+  if (filename.endsWith(".json")) return "application/json";
   return "image/jpeg";
 }
-
-export type GallerySlide = {
-  id: string;
-  sessionId: string;
-  sessionCreatedAt: string;
-  index: number;
-  label: string;
-  variantId: string;
-  url: string;
-  originalUrl: string;
-};
 
 export async function listAllGallerySlides(): Promise<GallerySlide[]> {
   await pruneExpiredSessions();
 
   let entries: string[];
-  try {
-    entries = await fs.readdir(DATA_ROOT);
-  } catch {
-    return [];
+  if (useBlobStorage()) {
+    entries = await blobListSessionIds();
+  } else {
+    try {
+      entries = await fs.readdir(DATA_ROOT);
+    } catch {
+      return [];
+    }
   }
 
   const slides: GallerySlide[] = [];
