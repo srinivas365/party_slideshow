@@ -5,7 +5,6 @@ import {
   readSessionFile,
   sessionExists,
 } from "@/lib/sessions/store";
-
 type RouteContext = {
   params: Promise<{ id: string; index: string }>;
 };

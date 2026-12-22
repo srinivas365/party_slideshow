@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getSessionTtlMs } from "@/lib/config";
+import { isBlobStorageConfigured } from "@/lib/blob/auth";
 import {
-  assertBlobStorageConfigured,
   blobAppendSessionImage,
   blobCreateSession,
   blobListSessionIds,
@@ -21,12 +21,9 @@ export type { GallerySlide, SessionImageEntry, SessionManifest };
 
 const DATA_ROOT = path.join(process.cwd(), ".data", "sessions");
 
+/** Blob only when a read-write token exists (never throw during `next build`). */
 function useBlobStorage(): boolean {
-  if (process.env.BLOB_READ_WRITE_TOKEN?.trim()) return true;
-  if (process.env.VERCEL) {
-    assertBlobStorageConfigured();
-  }
-  return false;
+  return isBlobStorageConfigured();
 }
 
 export function sessionDir(sessionId: string): string {

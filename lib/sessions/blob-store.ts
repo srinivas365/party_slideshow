@@ -1,4 +1,8 @@
 import { del, get, head, list, put } from "@vercel/blob";
+import {
+  assertBlobStorageConfigured,
+  getBlobSdkOptions,
+} from "@/lib/blob/auth";
 import { getSessionTtlMs } from "@/lib/config";
 import type { SessionImageEntry, SessionManifest } from "@/lib/sessions/store-types";
 
@@ -27,12 +31,14 @@ async function streamToBuffer(
   return Buffer.concat(chunks);
 }
 
-export function assertBlobStorageConfigured(): void {
-  if (!process.env.BLOB_READ_WRITE_TOKEN?.trim()) {
-    throw new Error(
-      "Vercel Blob is required in production. In the Vercel dashboard: Storage → Create Blob store, then redeploy.",
-    );
-  }
+function blobPutOptions(contentType: string, ttlDays?: number) {
+  return {
+    access: "private" as const,
+    allowOverwrite: true,
+    contentType,
+    ttlDays,
+    ...getBlobSdkOptions(),
+  };
 }
 
 export async function blobCreateSession(
@@ -49,14 +55,12 @@ export async function blobCreateSession(
         : "jpg";
   const originalFilename = `original.${ext}`;
   const ttlDays = ttlDaysFromConfig();
-  const putOpts = {
-    access: "private" as const,
-    allowOverwrite: true,
-    contentType: originalMimeType,
-    ttlDays,
-  };
 
-  await put(blobPath(sessionId, originalFilename), originalBuffer, putOpts);
+  await put(
+    blobPath(sessionId, originalFilename),
+    originalBuffer,
+    blobPutOptions(originalMimeType, ttlDays),
+  );
 
   const manifest: SessionManifest = {
     id: sessionId,
@@ -68,7 +72,7 @@ export async function blobCreateSession(
   await put(
     blobPath(sessionId, "manifest.json"),
     JSON.stringify(manifest, null, 2),
-    { ...putOpts, contentType: "application/json" },
+    blobPutOptions("application/json", ttlDays),
   );
 }
 
@@ -78,19 +82,17 @@ export async function blobAppendSessionImage(
   pngBuffer: Buffer,
 ): Promise<void> {
   const ttlDays = ttlDaysFromConfig();
-  const putOpts = {
-    access: "private" as const,
-    allowOverwrite: true,
-    contentType: "image/png",
-    ttlDays,
-  };
-  await put(blobPath(sessionId, entry.filename), pngBuffer, putOpts);
+  await put(
+    blobPath(sessionId, entry.filename),
+    pngBuffer,
+    blobPutOptions("image/png", ttlDays),
+  );
   const manifest = await blobReadManifest(sessionId);
   manifest.images.push(entry);
   await put(
     blobPath(sessionId, "manifest.json"),
     JSON.stringify(manifest, null, 2),
-    { ...putOpts, contentType: "application/json" },
+    blobPutOptions("application/json", ttlDays),
   );
 }
 
@@ -103,7 +105,7 @@ export async function blobReadManifest(
 
 export async function blobSessionExists(sessionId: string): Promise<boolean> {
   try {
-    await head(blobPath(sessionId, "manifest.json"));
+    await head(blobPath(sessionId, "manifest.json"), getBlobSdkOptions());
     return true;
   } catch {
     return false;
@@ -114,7 +116,10 @@ export async function blobReadSessionFile(
   sessionId: string,
   filename: string,
 ): Promise<Buffer> {
-  const result = await get(blobPath(sessionId, filename), { access: "private" });
+  const result = await get(blobPath(sessionId, filename), {
+    access: "private",
+    ...getBlobSdkOptions(),
+  });
   if (!result?.stream) {
     throw new Error(`Session file not found: ${filename}`);
   }
@@ -130,6 +135,7 @@ export async function blobListSessionIds(): Promise<string[]> {
       prefix: "sessions/",
       cursor,
       limit: 1000,
+      ...getBlobSdkOptions(),
     });
     for (const item of page.blobs) {
       const match = item.pathname.match(/^sessions\/([^/]+)\//);
@@ -156,7 +162,7 @@ export async function blobPruneExpiredSessions(): Promise<void> {
             blobPath(id, manifest.originalFilename),
             ...manifest.images.map((img) => blobPath(id, img.filename)),
           ];
-          await del(toDelete);
+          await del(toDelete, getBlobSdkOptions());
         }
       } catch {
         /* ignore */

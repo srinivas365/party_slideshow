@@ -40,7 +40,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - `GET /api/sessions/[id]` — session JSON
 
 - **Local:** files under `.data/sessions/` (gitignored).
-- **Vercel:** create a **Blob** store in the project (Storage tab). `BLOB_READ_WRITE_TOKEN` is injected automatically; disk storage does not work across serverless invocations.
+- **Vercel:** use Blob store **`party-slideshow-blob`**. In the project **Storage** tab, connect that store to the app and redeploy (sets `BLOB_READ_WRITE_TOKEN`). Local: `vercel env pull`. Health check: `GET /api/health/blob`. Disk `.data/` does not work on serverless.
 
 ## Cost
 

@@ -9,7 +9,6 @@ import {
   readSessionFile,
   sessionExists,
 } from "@/lib/sessions/store";
-
 export const maxDuration = 180;
 
 type RouteContext = {
