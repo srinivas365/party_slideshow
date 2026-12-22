@@ -32,9 +32,19 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# generated session data & local uploads
+.data/
+smoke-openai-output.png
 
 # vercel
 .vercel
+
+# IDE / OS
+.idea/
+.vscode/
+.cursor/
 
 # typescript
 *.tsbuildinfo

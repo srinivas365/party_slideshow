@@ -1,26 +1,130 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --studio-bg: #050508;
+  --studio-surface: rgba(18, 10, 16, 0.85);
+  --studio-surface-elevated: rgba(32, 16, 24, 0.9);
+  --studio-border: rgba(232, 200, 114, 0.28);
+  --studio-border-strong: rgba(232, 200, 114, 0.55);
+  --studio-gold: #e8c872;
+  --studio-gold-soft: #f5e6c8;
+  --studio-crimson: #6e0f24;
+  --studio-crimson-glow: #b8183a;
+  --studio-cream: #faf6ef;
+  --studio-muted: #a89b8c;
+  --background: var(--studio-bg);
+  --foreground: var(--studio-cream);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-dm-sans);
+  --font-display: var(--font-playfair);
+  --color-studio-gold: var(--studio-gold);
+  --color-studio-cream: var(--studio-cream);
+  --color-studio-muted: var(--studio-muted);
+  --color-studio-crimson: var(--studio-crimson-glow);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--studio-bg);
+  color: var(--studio-cream);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+.spotlight-page {
+  background:
+    radial-gradient(
+      ellipse 120% 70% at 50% -15%,
+      rgba(196, 30, 58, 0.35),
+      transparent 55%
+    ),
+  radial-gradient(
+      ellipse 80% 50% at 50% 0%,
+    rgba(232, 200, 114, 0.14),
+    transparent 50%
+  ),
+    linear-gradient(180deg, #0c060a 0%, var(--studio-bg) 45%, #030304 100%);
+}
+
+.spotlight-vignette::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 70% at 50% 40%,
+    transparent 30%,
+    rgba(0, 0, 0, 0.65) 100%
+  );
+}
+
+.spotlight-carpet-stripe {
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--studio-crimson-glow),
+    #8b1530,
+    var(--studio-crimson-glow),
+    transparent
+  );
+  opacity: 0.9;
+}
+
+.spotlight-card {
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-border);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 24px 48px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+}
+
+.spotlight-card-hover {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.spotlight-card-hover:hover {
+  border-color: var(--studio-border-strong);
+  box-shadow:
+    0 0 0 1px rgba(232, 200, 114, 0.15),
+    0 28px 56px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.spotlight-btn-primary {
+  background: linear-gradient(
+    135deg,
+    #d4af5a 0%,
+    var(--studio-gold) 45%,
+    #c9a24a 100%
+  );
+  color: #1a1208;
+  font-weight: 600;
+  box-shadow:
+    0 4px 24px rgba(232, 200, 114, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.spotlight-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.spotlight-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.spotlight-dropzone-active {
+  border-color: var(--studio-gold) !important;
+  background: rgba(110, 15, 36, 0.25) !important;
+  box-shadow: 0 0 32px rgba(184, 24, 58, 0.2);
+}
+
+.font-display {
+  font-family: var(--font-playfair), Georgia, serif;
 }
