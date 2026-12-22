@@ -20,6 +20,8 @@ type Props = {
   initialIndex?: number;
   headerRight?: string;
   showSessionInCaption?: boolean;
+  onDeleteImage?: (image: SlideshowImage) => Promise<void>;
+  onDeleteSession?: (sessionId: string) => Promise<void>;
 };
 
 const AUTOPLAY_MS = 5000;
@@ -31,9 +33,12 @@ export default function RedCarpetSlideshow({
   initialIndex = 0,
   headerRight,
   showSessionInCaption = false,
+  onDeleteImage,
+  onDeleteSession,
 }: Props) {
   const [index, setIndex] = useState(initialIndex);
   const [playing, setPlaying] = useState(true);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const count = images.length;
   const current = images[index];
@@ -60,6 +65,11 @@ export default function RedCarpetSlideshow({
   }, [go]);
 
   useEffect(() => {
+    if (!count) return;
+    setIndex((i) => Math.min(i, count - 1));
+  }, [count]);
+
+  useEffect(() => {
     if (!playing || count <= 1) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
       .matches;
@@ -80,6 +90,44 @@ export default function RedCarpetSlideshow({
   const header =
     headerRight ??
     (sessionId ? `Gallery ${sessionId.slice(0, 8)}…` : undefined);
+
+  const canDeleteImage = Boolean(onDeleteImage);
+  const deleteSessionId = current.sessionId ?? sessionId;
+  const canDeleteSession = Boolean(onDeleteSession && deleteSessionId);
+
+  async function handleDeleteImage() {
+    if (!onDeleteImage || deleteBusy) return;
+    if (
+      !window.confirm(
+        `Remove “${current.label}” from your gallery? This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+    setDeleteBusy(true);
+    try {
+      await onDeleteImage(current);
+    } finally {
+      setDeleteBusy(false);
+    }
+  }
+
+  async function handleDeleteSession() {
+    if (!onDeleteSession || !deleteSessionId || deleteBusy) return;
+    if (
+      !window.confirm(
+        "Delete this entire upload and all generated red-carpet photos? This cannot be undone.",
+      )
+    ) {
+      return;
+    }
+    setDeleteBusy(true);
+    try {
+      await onDeleteSession(deleteSessionId);
+    } finally {
+      setDeleteBusy(false);
+    }
+  }
 
   return (
     <div className="flex w-full max-w-4xl flex-col gap-6">
@@ -155,6 +203,26 @@ export default function RedCarpetSlideshow({
         >
           Download slide
         </a>
+        {canDeleteImage ? (
+          <button
+            type="button"
+            disabled={deleteBusy}
+            onClick={() => void handleDeleteImage()}
+            className="rounded-full border border-[var(--studio-crimson)]/50 px-4 py-2 text-sm text-[var(--studio-crimson-glow)] hover:border-[var(--studio-crimson)] hover:bg-[var(--studio-crimson)]/10 disabled:opacity-50"
+          >
+            {deleteBusy ? "Removing…" : "Delete this look"}
+          </button>
+        ) : null}
+        {canDeleteSession ? (
+          <button
+            type="button"
+            disabled={deleteBusy}
+            onClick={() => void handleDeleteSession()}
+            className="rounded-full border border-white/15 px-4 py-2 text-sm text-[var(--studio-muted)] hover:border-white/30 hover:text-[var(--studio-cream)] disabled:opacity-50"
+          >
+            Delete upload
+          </button>
+        ) : null}
       </div>
 
       <div className="flex max-w-full justify-center gap-1.5 overflow-x-auto px-1 pb-1">

@@ -21,6 +21,61 @@ export default function AllGalleryLoader({
     "loading",
   );
   const [data, setData] = useState<AllSessionsResponse | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const refreshCounts = (images: SlideshowImage[]) => {
+    const sessionIds = new Set(
+      images.map((img) => img.sessionId).filter(Boolean) as string[],
+    );
+    return {
+      totalImages: images.length,
+      totalSessions: sessionIds.size,
+    };
+  };
+
+  async function handleDeleteImage(image: SlideshowImage) {
+    setDeleteError(null);
+    const sid = image.sessionId;
+    if (!sid) {
+      setDeleteError("Could not delete this photo.");
+      return;
+    }
+    const res = await fetch(
+      `/api/sessions/${sid}/images/${image.index}`,
+      { method: "DELETE" },
+    );
+    if (!res.ok) {
+      setDeleteError("Could not delete this photo.");
+      return;
+    }
+    setData((prev) => {
+      if (!prev) return prev;
+      const images = prev.images.filter((img) => img.id !== image.id);
+      if (images.length === 0) {
+        setState("empty");
+        return { ...prev, ...refreshCounts(images), images };
+      }
+      return { ...prev, ...refreshCounts(images), images };
+    });
+  }
+
+  async function handleDeleteSession(sessionId: string) {
+    setDeleteError(null);
+    const res = await fetch(`/api/sessions/${sessionId}`, { method: "DELETE" });
+    if (!res.ok) {
+      setDeleteError("Could not delete this upload.");
+      return;
+    }
+    setData((prev) => {
+      if (!prev) return prev;
+      const images = prev.images.filter((img) => img.sessionId !== sessionId);
+      if (images.length === 0) {
+        setState("empty");
+        return { ...prev, ...refreshCounts(images), images };
+      }
+      return { ...prev, ...refreshCounts(images), images };
+    });
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -80,14 +135,23 @@ export default function AllGalleryLoader({
   }
 
   return (
-    <RedCarpetSlideshow
-      images={data.images}
-      initialIndex={Math.min(
-        Math.max(0, startIndex),
-        Math.max(0, data.images.length - 1),
-      )}
-      headerRight={`${data.totalImages} photos · ${data.totalSessions} uploads`}
-      showSessionInCaption
-    />
+    <div className="flex w-full max-w-4xl flex-col gap-3">
+      {deleteError ? (
+        <p className="text-center text-sm text-[var(--studio-crimson-glow)]">
+          {deleteError}
+        </p>
+      ) : null}
+      <RedCarpetSlideshow
+        images={data.images}
+        initialIndex={Math.min(
+          Math.max(0, startIndex),
+          Math.max(0, data.images.length - 1),
+        )}
+        headerRight={`${data.totalImages} photos · ${data.totalSessions} uploads`}
+        showSessionInCaption
+        onDeleteImage={handleDeleteImage}
+        onDeleteSession={handleDeleteSession}
+      />
+    </div>
   );
 }

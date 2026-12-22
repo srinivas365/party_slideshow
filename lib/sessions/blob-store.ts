@@ -147,6 +147,41 @@ export async function blobListSessionIds(): Promise<string[]> {
   return [...ids];
 }
 
+export async function blobDeleteSessionImage(
+  sessionId: string,
+  index: number,
+): Promise<boolean> {
+  const manifest = await blobReadManifest(sessionId);
+  const entry = manifest.images.find((img) => img.index === index);
+  if (!entry) return false;
+
+  await del(blobPath(sessionId, entry.filename), getBlobSdkOptions());
+  manifest.images = manifest.images.filter((img) => img.index !== index);
+  const ttlDays = ttlDaysFromConfig();
+  await put(
+    blobPath(sessionId, "manifest.json"),
+    JSON.stringify(manifest, null, 2),
+    blobPutOptions("application/json", ttlDays),
+  );
+  return true;
+}
+
+export async function blobDeleteSession(sessionId: string): Promise<void> {
+  let manifest: SessionManifest;
+  try {
+    manifest = await blobReadManifest(sessionId);
+  } catch {
+    return;
+  }
+
+  const toDelete = [
+    blobPath(sessionId, "manifest.json"),
+    blobPath(sessionId, manifest.originalFilename),
+    ...manifest.images.map((img) => blobPath(sessionId, img.filename)),
+  ];
+  await del(toDelete, getBlobSdkOptions());
+}
+
 export async function blobPruneExpiredSessions(): Promise<void> {
   const ttl = getSessionTtlMs();
   const now = Date.now();

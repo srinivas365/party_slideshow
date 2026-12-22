@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import {
   contentTypeForFilename,
+  deleteSessionImage,
   readManifest,
   readSessionFile,
   sessionExists,
 } from "@/lib/sessions/store";
+
 type RouteContext = {
   params: Promise<{ id: string; index: string }>;
 };
@@ -30,4 +32,20 @@ export async function GET(_request: Request, context: RouteContext) {
       "Cache-Control": "private, max-age=3600",
     },
   });
+}
+
+export async function DELETE(_request: Request, context: RouteContext) {
+  const { id, index: indexRaw } = await context.params;
+  const index = Number.parseInt(indexRaw, 10);
+
+  if (!(await sessionExists(id)) || !Number.isFinite(index)) {
+    return NextResponse.json({ error: "Image not found." }, { status: 404 });
+  }
+
+  const removed = await deleteSessionImage(id, index);
+  if (!removed) {
+    return NextResponse.json({ error: "Image not found." }, { status: 404 });
+  }
+
+  return NextResponse.json({ ok: true, sessionId: id, index });
 }

@@ -22,6 +22,38 @@ export default function ShowGalleryLoader({
     "loading" | "ready" | "missing" | "error"
   >("loading");
   const [data, setData] = useState<SessionResponse | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  async function handleDeleteImage(image: SlideshowImage) {
+    setDeleteError(null);
+    const res = await fetch(
+      `/api/sessions/${sessionId}/images/${image.index}`,
+      { method: "DELETE" },
+    );
+    if (!res.ok) {
+      setDeleteError("Could not delete this photo.");
+      return;
+    }
+    setData((prev) => {
+      if (!prev) return prev;
+      const images = prev.images.filter((img) => img.index !== image.index);
+      if (images.length === 0) {
+        setState("missing");
+      }
+      return { ...prev, images };
+    });
+  }
+
+  async function handleDeleteSession() {
+    setDeleteError(null);
+    const res = await fetch(`/api/sessions/${sessionId}`, { method: "DELETE" });
+    if (!res.ok) {
+      setDeleteError("Could not delete this upload.");
+      return;
+    }
+    setState("missing");
+    setData(null);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -90,10 +122,19 @@ export default function ShowGalleryLoader({
   }));
 
   return (
-    <RedCarpetSlideshow
-      sessionId={data.sessionId}
-      originalUrl={data.originalUrl}
-      images={images}
-    />
+    <div className="flex w-full max-w-4xl flex-col gap-3">
+      {deleteError ? (
+        <p className="text-center text-sm text-[var(--studio-crimson-glow)]">
+          {deleteError}
+        </p>
+      ) : null}
+      <RedCarpetSlideshow
+        sessionId={data.sessionId}
+        originalUrl={data.originalUrl}
+        images={images}
+        onDeleteImage={handleDeleteImage}
+        onDeleteSession={handleDeleteSession}
+      />
+    </div>
   );
 }

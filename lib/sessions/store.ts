@@ -5,6 +5,8 @@ import { isBlobStorageConfigured } from "@/lib/blob/auth";
 import {
   blobAppendSessionImage,
   blobCreateSession,
+  blobDeleteSession,
+  blobDeleteSessionImage,
   blobListSessionIds,
   blobPruneExpiredSessions,
   blobReadManifest,
@@ -105,6 +107,40 @@ export async function sessionExists(sessionId: string): Promise<boolean> {
     return true;
   } catch {
     return false;
+  }
+}
+
+export async function deleteSessionImage(
+  sessionId: string,
+  index: number,
+): Promise<boolean> {
+  if (useBlobStorage()) {
+    return blobDeleteSessionImage(sessionId, index);
+  }
+
+  const manifest = await readManifest(sessionId);
+  const entry = manifest.images.find((img) => img.index === index);
+  if (!entry) return false;
+
+  const filePath = path.join(sessionDir(sessionId), entry.filename);
+  try {
+    await fs.unlink(filePath);
+  } catch {
+    /* file may already be missing */
+  }
+  manifest.images = manifest.images.filter((img) => img.index !== index);
+  await fs.writeFile(manifestPath(sessionId), JSON.stringify(manifest, null, 2));
+  return true;
+}
+
+export async function deleteSession(sessionId: string): Promise<void> {
+  if (useBlobStorage()) {
+    return blobDeleteSession(sessionId);
+  }
+  try {
+    await fs.rm(sessionDir(sessionId), { recursive: true, force: true });
+  } catch {
+    /* ignore */
   }
 }
 
