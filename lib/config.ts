@@ -65,14 +65,10 @@ export function getGeminiImageModel(): string {
   return process.env.GEMINI_IMAGE_MODEL ?? "gemini-2.5-flash-image";
 }
 
-export function getRedCarpetPromptPoolSize(): number {
-  return 20;
-}
-
 export function getRedCarpetVariantCount(): number {
+  /** How many AI images to create per upload (each uses a random prompt from the pool). */
   const n = readInt("RED_CARPET_VARIANT_COUNT", 4);
-  const max = getRedCarpetPromptPoolSize();
-  return Math.min(Math.max(n, 1), max);
+  return Math.max(n, 1);
 }
 
 export function getSessionTtlMs(): number {

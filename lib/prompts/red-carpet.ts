@@ -10,6 +10,9 @@ export type RedCarpetVariant = {
 
 const COMMON_SUFFIX = `Preserve the original facial identities, age, skin tone, body proportions, and number of people. Avoid excessive retouching, extravagant accessories, artificial-looking skin, and unrealistic body transformations. Produce a photorealistic, high-quality photograph.`;
 
+/** Fixed catalog size; each generated image uses one randomly chosen prompt from this pool. */
+export const RED_CARPET_PROMPT_POOL_SIZE = 20;
+
 export const RED_CARPET_VARIANTS: RedCarpetVariant[] = [
   {
     id: "classic-red-carpet",
@@ -144,10 +147,22 @@ function shuffleVariants(pool: RedCarpetVariant[]): RedCarpetVariant[] {
   return copy;
 }
 
-/** Pick `count` distinct prompts at random from the full pool (default pool size 20). */
+/** One random prompt from the pool (uniform). */
+export function pickRandomVariant(): RedCarpetVariant {
+  return RED_CARPET_VARIANTS[randomInt(RED_CARPET_VARIANTS.length)]!;
+}
+
+/**
+ * Pick `count` prompts at random from the pool — distinct when count ≤ pool size,
+ * otherwise extra slots reuse random prompts.
+ */
 export function pickRandomVariants(count: number): RedCarpetVariant[] {
-  const n = Math.min(Math.max(count, 1), RED_CARPET_VARIANTS.length);
-  return shuffleVariants(RED_CARPET_VARIANTS).slice(0, n);
+  const n = Math.max(count, 1);
+  const shuffled = shuffleVariants(RED_CARPET_VARIANTS);
+  if (n <= shuffled.length) return shuffled.slice(0, n);
+  const out = [...shuffled];
+  while (out.length < n) out.push(pickRandomVariant());
+  return out;
 }
 
 export function getVariantById(id: string): RedCarpetVariant | undefined {
