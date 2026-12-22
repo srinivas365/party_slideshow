@@ -17,6 +17,7 @@ import type {
   GallerySlide,
   SessionImageEntry,
   SessionManifest,
+  SessionPlannedVariant,
 } from "@/lib/sessions/store-types";
 
 export type { GallerySlide, SessionImageEntry, SessionManifest };
@@ -44,9 +45,15 @@ export async function createSession(
   sessionId: string,
   originalBuffer: Buffer,
   originalMimeType: string,
+  plannedVariants?: SessionPlannedVariant[],
 ): Promise<void> {
   if (useBlobStorage()) {
-    return blobCreateSession(sessionId, originalBuffer, originalMimeType);
+    return blobCreateSession(
+      sessionId,
+      originalBuffer,
+      originalMimeType,
+      plannedVariants,
+    );
   }
 
   const dir = sessionDir(sessionId);
@@ -68,6 +75,7 @@ export async function createSession(
     originalMimeType,
     originalFilename,
     images: [],
+    ...(plannedVariants?.length ? { plannedVariants } : {}),
   };
   await fs.writeFile(manifestPath(sessionId), JSON.stringify(manifest, null, 2));
 }

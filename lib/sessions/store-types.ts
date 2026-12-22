@@ -5,12 +5,20 @@ export type SessionImageEntry = {
   filename: string;
 };
 
+/** Randomly chosen looks for this upload (indices 0 … N-1). */
+export type SessionPlannedVariant = {
+  index: number;
+  label: string;
+  variantId: string;
+};
+
 export type SessionManifest = {
   id: string;
   createdAt: string;
   originalMimeType: string;
   originalFilename: string;
   images: SessionImageEntry[];
+  plannedVariants?: SessionPlannedVariant[];
 };
 
 export type GallerySlide = {

@@ -6,7 +6,7 @@ import {
   getRedCarpetVariantCount,
 } from "@/lib/config";
 import { handleImageRouteError } from "@/lib/api/handle-image-route-error";
-import { getActiveVariants } from "@/lib/prompts/red-carpet";
+import { pickRandomVariants } from "@/lib/prompts/red-carpet";
 import { createSession, pruneExpiredSessions } from "@/lib/sessions/store";
 
 export async function POST(request: NextRequest) {
@@ -36,19 +36,20 @@ export async function POST(request: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const sessionId = randomUUID();
-    const variants = getActiveVariants(getRedCarpetVariantCount());
+    const selected = pickRandomVariants(getRedCarpetVariantCount());
+    const plannedVariants = selected.map((v, index) => ({
+      index,
+      label: v.label,
+      variantId: v.id,
+    }));
 
-    await createSession(sessionId, buffer, file.type);
+    await createSession(sessionId, buffer, file.type, plannedVariants);
 
     return NextResponse.json({
       sessionId,
       originalUrl: `/api/sessions/${sessionId}/original`,
-      variantCount: variants.length,
-      variants: variants.map((v, index) => ({
-        index,
-        label: v.label,
-        variantId: v.id,
-      })),
+      variantCount: plannedVariants.length,
+      variants: plannedVariants,
     });
   } catch (err) {
     return handleImageRouteError(err, "POST /api/generate");

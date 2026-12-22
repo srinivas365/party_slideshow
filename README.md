@@ -28,7 +28,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `OPENAI_IMAGE_MODEL` | Default `gpt-image-2.6-flare` (`images.edit`) |
 | `GEMINI_API_KEY` | Google AI Studio key (Nano Banana) |
 | `GEMINI_IMAGE_MODEL` | Default `gemini-2.5-flash-image` |
-| `RED_CARPET_VARIANT_COUNT` | Number of variants, 1–8 (default `4`) |
+| `RED_CARPET_VARIANT_COUNT` | How many images to generate per upload (random picks from 20 prompts), 1–20 (default `4`) |
 | `SESSION_TTL_HOURS` | Hours before session files are pruned (default `24`) |
 
 ## Routes

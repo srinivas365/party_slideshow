@@ -65,9 +65,14 @@ export function getGeminiImageModel(): string {
   return process.env.GEMINI_IMAGE_MODEL ?? "gemini-2.5-flash-image";
 }
 
+export function getRedCarpetPromptPoolSize(): number {
+  return 20;
+}
+
 export function getRedCarpetVariantCount(): number {
   const n = readInt("RED_CARPET_VARIANT_COUNT", 4);
-  return Math.min(Math.max(n, 1), 8);
+  const max = getRedCarpetPromptPoolSize();
+  return Math.min(Math.max(n, 1), max);
 }
 
 export function getSessionTtlMs(): number {

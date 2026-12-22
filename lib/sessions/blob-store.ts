@@ -4,7 +4,11 @@ import {
   getBlobSdkOptions,
 } from "@/lib/blob/auth";
 import { getSessionTtlMs } from "@/lib/config";
-import type { SessionImageEntry, SessionManifest } from "@/lib/sessions/store-types";
+import type {
+  SessionImageEntry,
+  SessionManifest,
+  SessionPlannedVariant,
+} from "@/lib/sessions/store-types";
 
 function blobPath(sessionId: string, filename: string): string {
   return `sessions/${sessionId}/${filename}`;
@@ -45,6 +49,7 @@ export async function blobCreateSession(
   sessionId: string,
   originalBuffer: Buffer,
   originalMimeType: string,
+  plannedVariants?: SessionPlannedVariant[],
 ): Promise<void> {
   assertBlobStorageConfigured();
   const ext =
@@ -68,6 +73,7 @@ export async function blobCreateSession(
     originalMimeType,
     originalFilename,
     images: [],
+    ...(plannedVariants?.length ? { plannedVariants } : {}),
   };
   await put(
     blobPath(sessionId, "manifest.json"),

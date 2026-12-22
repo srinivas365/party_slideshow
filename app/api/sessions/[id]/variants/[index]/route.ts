@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { getRedCarpetVariantCount } from "@/lib/config";
 import { handleImageRouteError } from "@/lib/api/handle-image-route-error";
 import { generateRedCarpetImage } from "@/lib/image/generate";
-import { getActiveVariants } from "@/lib/prompts/red-carpet";
+import { resolveVariantForSession } from "@/lib/prompts/red-carpet";
 import {
   appendSessionImage,
   readManifest,
@@ -23,14 +22,12 @@ export async function POST(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Session not found." }, { status: 404 });
   }
 
-  const variants = getActiveVariants(getRedCarpetVariantCount());
-  const variant = variants[index];
-  if (!variant) {
-    return NextResponse.json({ error: "Invalid variant index." }, { status: 400 });
-  }
-
   try {
     const manifest = await readManifest(sessionId);
+    const variant = resolveVariantForSession(manifest, index);
+    if (!variant) {
+      return NextResponse.json({ error: "Invalid variant index." }, { status: 400 });
+    }
     const existing = manifest.images.find((img) => img.index === index);
     if (existing) {
       return NextResponse.json({
