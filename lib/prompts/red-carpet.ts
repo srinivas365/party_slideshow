@@ -11,7 +11,7 @@ export type RedCarpetVariant = {
 const COMMON_SUFFIX = `Preserve the original facial identities, age, skin tone, body proportions, and number of people. Avoid excessive retouching, extravagant accessories, artificial-looking skin, and unrealistic body transformations. Produce a photorealistic, high-quality photograph.`;
 
 /** Fixed catalog size; each generated image uses one randomly chosen prompt from this pool. */
-export const RED_CARPET_PROMPT_POOL_SIZE = 20;
+export const RED_CARPET_PROMPT_POOL_SIZE = 19;
 
 export const RED_CARPET_VARIANTS: RedCarpetVariant[] = [
   {
@@ -102,12 +102,6 @@ ${COMMON_SUFFIX}`,
     id: "summer-festival-casual",
     label: "Summer Festival Casual",
     prompt: `Transform the uploaded photo into a summer open-air film festival arrival. Breezy smart-casual outfits, shorter carpet on grass or boardwalk, bright daylight with open shade on faces. Easy, sunlit confidence.
-${COMMON_SUFFIX}`,
-  },
-  {
-    id: "behind-the-scenes",
-    label: "Behind the Scenes",
-    prompt: `Transform the uploaded photo into a behind-the-scenes publicity still before a premiere. Wardrobe touch-up casual polish, corridor or backstage area with equipment crates softly visible, natural mixed lighting. Candid, documentary tone.
 ${COMMON_SUFFIX}`,
   },
   {

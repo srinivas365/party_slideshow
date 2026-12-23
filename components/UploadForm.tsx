@@ -178,7 +178,7 @@ export default function UploadForm({ variantCount = 4 }: Props) {
 
       <p className="text-center text-xs leading-relaxed text-[var(--studio-muted)]">
         AI creates {variantCount} stylized look{variantCount === 1 ? "" : "s"} —
-        each picks a random style from 20 premiere prompts.
+        each picks a random style from 19 premiere prompts.
         Often 1–3 minutes per look on OpenAI. Faces stay yours.
       </p>
 

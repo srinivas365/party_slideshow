@@ -28,7 +28,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `OPENAI_IMAGE_MODEL` | Default `gpt-image-2.6-flare` (`images.edit`) |
 | `GEMINI_API_KEY` | Google AI Studio key (Nano Banana) |
 | `GEMINI_IMAGE_MODEL` | Default `gemini-2.5-flash-image` |
-| `RED_CARPET_VARIANT_COUNT` | How many AI images per upload; each uses one random prompt from a fixed pool of 20 (default `4`) |
+| `RED_CARPET_VARIANT_COUNT` | How many AI images per upload; each uses one random prompt from a fixed pool of 19 (default `4`) |
 | `SESSION_TTL_HOURS` | Hours before session files are pruned (default `24`) |
 | `USER_AUTH_CODE` | Studio gate code for regular users |
 | `ADMIN_STUDIO_CODE` | Separate gate code for admins (delete any upload) |
