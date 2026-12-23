@@ -48,7 +48,7 @@ export async function DELETE(request: Request, context: RouteContext) {
 
   const manifest = await readManifest(id);
   const auth = resolveStudioAuthFromRequest(request);
-  if (!canManageSession(manifest, auth?.employeeCode ?? null)) {
+  if (!canManageSession(manifest, auth)) {
     return NextResponse.json(
       { error: "You can only delete your own photos." },
       { status: 403 },

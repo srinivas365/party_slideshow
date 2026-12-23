@@ -9,7 +9,6 @@ import { listAllGallerySlides, readManifest } from "@/lib/sessions/store";
 export async function GET(request: Request) {
   noStore();
   const auth = resolveStudioAuthFromRequest(request);
-  const employeeCode = auth?.employeeCode ?? null;
   const images = await listAllGallerySlides();
   const sessionIds = new Set(images.map((img) => img.sessionId));
 
@@ -20,7 +19,7 @@ export async function GET(request: Request) {
       if (canDelete === undefined) {
         try {
           const manifest = await readManifest(img.sessionId);
-          canDelete = canManageSession(manifest, employeeCode);
+          canDelete = canManageSession(manifest, auth);
         } catch {
           canDelete = false;
         }

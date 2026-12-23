@@ -7,7 +7,7 @@ import {
 } from "@/lib/config";
 import { handleImageRouteError } from "@/lib/api/handle-image-route-error";
 import {
-  hashEmployeeCode,
+  hashDeviceId,
   resolveStudioAuthFromRequest,
 } from "@/lib/auth/studio-access";
 import { pickRandomVariants } from "@/lib/prompts/red-carpet";
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     const auth = resolveStudioAuthFromRequest(request);
     if (!auth) {
       return NextResponse.json(
-        { error: "Studio access and a 4-digit employee code are required." },
+        { error: "Studio access code and device ID are required." },
         { status: 401 },
       );
     }
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
       buffer,
       file.type,
       plannedVariants,
-      hashEmployeeCode(auth.employeeCode),
+      hashDeviceId(auth.deviceId),
     );
 
     return NextResponse.json({

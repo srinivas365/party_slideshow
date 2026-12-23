@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   configuredUserAuthCode,
-  isValidUserAuthCode,
+  resolveGateRole,
 } from "@/lib/auth/studio-access";
 
 type Body = { userAuthCode?: string };
@@ -29,12 +29,13 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!isValidUserAuthCode(userAuthCode)) {
+  const role = resolveGateRole(userAuthCode);
+  if (!role) {
     return NextResponse.json(
       { error: "Incorrect studio access code." },
       { status: 401 },
     );
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, role });
 }

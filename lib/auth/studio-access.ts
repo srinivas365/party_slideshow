@@ -2,16 +2,14 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { SessionManifest } from "@/lib/sessions/store-types";
 
 export const STUDIO_USER_AUTH_HEADER = "x-studio-user-auth";
-export const STUDIO_EMPLOYEE_CODE_HEADER = "x-studio-employee-code";
-
-/** @deprecated use STUDIO_EMPLOYEE_CODE_HEADER */
-export const STUDIO_ACCESS_HEADER = STUDIO_EMPLOYEE_CODE_HEADER;
-
-const FOUR_DIGITS = /^\d{4}$/;
+export const STUDIO_DEVICE_ID_HEADER = "x-studio-device-id";
 
 function pepper(): string {
   return process.env.STUDIO_CODE_PEPPER?.trim() ?? "studio-red-carpet";
 }
+
+const UUID_V4 =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function safeEqual(a: string, b: string): boolean {
   const ab = Buffer.from(a, "utf8");
@@ -25,44 +23,42 @@ export function configuredUserAuthCode(): string | undefined {
   return raw ? raw : undefined;
 }
 
+export function configuredAdminAuthCode(): string | undefined {
+  const raw = process.env.ADMIN_STUDIO_CODE?.trim();
+  return raw ? raw : undefined;
+}
+
 export function isValidUserAuthCode(code: string): boolean {
   const expected = configuredUserAuthCode();
   if (!expected) return false;
   return safeEqual(code, expected);
 }
 
-export function isValidEmployeeCode(code: string): boolean {
-  return FOUR_DIGITS.test(code);
+export function isAdminUserAuthCode(code: string): boolean {
+  const expected = configuredAdminAuthCode();
+  if (!expected) return false;
+  return safeEqual(code, expected);
 }
 
-export function hashEmployeeCode(code: string): string {
-  return createHash("sha256").update(`${pepper()}:emp:${code}`).digest("hex");
+export function isValidDeviceId(deviceId: string): boolean {
+  return UUID_V4.test(deviceId);
 }
 
-/** @deprecated use hashEmployeeCode */
-export function hashAccessCode(code: string): string {
-  return hashEmployeeCode(code);
-}
-
-function adminEmployeeCode(): string | undefined {
-  const raw = process.env.ADMIN_STUDIO_CODE?.trim();
-  return raw && FOUR_DIGITS.test(raw) ? raw : undefined;
-}
-
-export function isAdminEmployeeCode(code: string): boolean {
-  const admin = adminEmployeeCode();
-  if (!admin || !isValidEmployeeCode(code)) return false;
-  return safeEqual(code, admin);
+export function hashDeviceId(deviceId: string): string {
+  return createHash("sha256")
+    .update(`${pepper()}:device:${deviceId}`)
+    .digest("hex");
 }
 
 export type StudioAccessRole = "user" | "admin";
 
-export function resolveEmployeeRole(
-  employeeCode: string | null | undefined,
+export function resolveGateRole(
+  userAuthCode: string | null | undefined,
 ): StudioAccessRole | null {
-  if (!employeeCode || !isValidEmployeeCode(employeeCode)) return null;
-  if (isAdminEmployeeCode(employeeCode)) return "admin";
-  return "user";
+  if (!userAuthCode) return null;
+  if (isAdminUserAuthCode(userAuthCode)) return "admin";
+  if (isValidUserAuthCode(userAuthCode)) return "user";
+  return null;
 }
 
 export function getUserAuthCodeFromRequest(request: Request): string | null {
@@ -70,41 +66,34 @@ export function getUserAuthCodeFromRequest(request: Request): string | null {
   return raw || null;
 }
 
-export function getEmployeeCodeFromRequest(request: Request): string | null {
-  const raw = request.headers.get(STUDIO_EMPLOYEE_CODE_HEADER)?.trim();
-  if (!raw || !isValidEmployeeCode(raw)) return null;
+export function getDeviceIdFromRequest(request: Request): string | null {
+  const raw = request.headers.get(STUDIO_DEVICE_ID_HEADER)?.trim();
+  if (!raw || !isValidDeviceId(raw)) return null;
   return raw;
 }
 
-/** @deprecated use getEmployeeCodeFromRequest */
-export function getAccessCodeFromRequest(request: Request): string | null {
-  return getEmployeeCodeFromRequest(request);
-}
-
 export type ResolvedStudioAuth = {
-  employeeCode: string;
+  userAuthCode: string;
+  deviceId: string;
   role: StudioAccessRole;
 };
 
 export function resolveStudioAuthFromRequest(
   request: Request,
 ): ResolvedStudioAuth | null {
-  const userAuth = getUserAuthCodeFromRequest(request);
-  if (!userAuth || !isValidUserAuthCode(userAuth)) return null;
-
-  const employeeCode = getEmployeeCodeFromRequest(request);
-  const role = resolveEmployeeRole(employeeCode);
-  if (!employeeCode || !role) return null;
-
-  return { employeeCode, role };
+  const userAuthCode = getUserAuthCodeFromRequest(request);
+  const role = resolveGateRole(userAuthCode);
+  const deviceId = getDeviceIdFromRequest(request);
+  if (!userAuthCode || !role || !deviceId) return null;
+  return { userAuthCode, deviceId, role };
 }
 
 export function canManageSession(
   manifest: SessionManifest,
-  employeeCode: string | null | undefined,
+  auth: Pick<ResolvedStudioAuth, "deviceId" | "role"> | null,
 ): boolean {
-  const role = resolveEmployeeRole(employeeCode);
-  if (role === "admin") return true;
-  if (!employeeCode || !manifest.ownerCodeHash) return false;
-  return hashEmployeeCode(employeeCode) === manifest.ownerCodeHash;
+  if (!auth) return false;
+  if (auth.role === "admin") return true;
+  if (!manifest.ownerCodeHash) return false;
+  return hashDeviceId(auth.deviceId) === manifest.ownerCodeHash;
 }

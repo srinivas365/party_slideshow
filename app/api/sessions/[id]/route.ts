@@ -22,7 +22,7 @@ export async function GET(request: Request, context: RouteContext) {
 
   const manifest = await readManifest(id);
   const auth = resolveStudioAuthFromRequest(request);
-  const canDelete = canManageSession(manifest, auth?.employeeCode ?? null);
+  const canDelete = canManageSession(manifest, auth);
 
   return NextResponse.json({
     sessionId: manifest.id,
@@ -48,7 +48,7 @@ export async function DELETE(request: Request, context: RouteContext) {
 
   const manifest = await readManifest(id);
   const auth = resolveStudioAuthFromRequest(request);
-  if (!canManageSession(manifest, auth?.employeeCode ?? null)) {
+  if (!canManageSession(manifest, auth)) {
     return NextResponse.json(
       { error: "You can only delete your own uploads." },
       { status: 403 },

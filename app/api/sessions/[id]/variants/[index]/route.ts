@@ -29,7 +29,7 @@ export async function POST(request: Request, context: RouteContext) {
   try {
     const manifest = await readManifest(sessionId);
     const auth = resolveStudioAuthFromRequest(request);
-    if (!canManageSession(manifest, auth?.employeeCode ?? null)) {
+    if (!canManageSession(manifest, auth)) {
       return NextResponse.json(
         { error: "Not allowed to generate for this upload." },
         { status: 403 },
