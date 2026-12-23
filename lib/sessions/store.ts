@@ -203,7 +203,13 @@ export function contentTypeForFilename(filename: string): string {
   return "image/jpeg";
 }
 
-export async function listAllGallerySlides(): Promise<GallerySlide[]> {
+export type GalleryListFilter = {
+  ownerCodeHash?: string;
+};
+
+export async function listGallerySlides(
+  filter?: GalleryListFilter,
+): Promise<GallerySlide[]> {
   await pruneExpiredSessions();
 
   let entries: string[];
@@ -222,6 +228,12 @@ export async function listAllGallerySlides(): Promise<GallerySlide[]> {
   for (const sessionId of entries) {
     try {
       const manifest = await readManifest(sessionId);
+      if (
+        filter?.ownerCodeHash &&
+        manifest.ownerCodeHash !== filter.ownerCodeHash
+      ) {
+        continue;
+      }
       for (const img of manifest.images) {
         slides.push({
           id: `${sessionId}-${img.index}`,
@@ -252,4 +264,8 @@ export async function listAllGallerySlides(): Promise<GallerySlide[]> {
   });
 
   return slides;
+}
+
+export async function listAllGallerySlides(): Promise<GallerySlide[]> {
+  return listGallerySlides();
 }

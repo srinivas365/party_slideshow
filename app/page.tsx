@@ -3,11 +3,21 @@ import StudioHeader from "@/components/StudioHeader";
 import StudioSessionBar from "@/components/StudioSessionBar";
 import UploadForm from "@/components/UploadForm";
 import { getRedCarpetVariantCount } from "@/lib/config";
+import Link from "next/link";
+
 export default function Home() {
   const variantCount = getRedCarpetVariantCount();
   return (
     <StudioBackdrop>
       <StudioSessionBar />
+      <div className="mx-auto flex w-full max-w-3xl justify-center px-4 pt-3">
+        <Link
+          href="/show/mine"
+          className="text-sm font-medium text-[var(--studio-gold)] underline-offset-4 hover:underline"
+        >
+          Show your gallery
+        </Link>
+      </div>
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-4 py-12 sm:py-16">
         <StudioHeader
           eyebrow="Spotlight"
