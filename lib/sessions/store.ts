@@ -46,6 +46,7 @@ export async function createSession(
   originalBuffer: Buffer,
   originalMimeType: string,
   plannedVariants?: SessionPlannedVariant[],
+  ownerCodeHash?: string,
 ): Promise<void> {
   if (useBlobStorage()) {
     return blobCreateSession(
@@ -53,6 +54,7 @@ export async function createSession(
       originalBuffer,
       originalMimeType,
       plannedVariants,
+      ownerCodeHash,
     );
   }
 
@@ -76,6 +78,7 @@ export async function createSession(
     originalFilename,
     images: [],
     ...(plannedVariants?.length ? { plannedVariants } : {}),
+    ...(ownerCodeHash ? { ownerCodeHash } : {}),
   };
   await fs.writeFile(manifestPath(sessionId), JSON.stringify(manifest, null, 2));
 }

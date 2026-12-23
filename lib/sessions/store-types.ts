@@ -19,6 +19,8 @@ export type SessionManifest = {
   originalFilename: string;
   images: SessionImageEntry[];
   plannedVariants?: SessionPlannedVariant[];
+  /** SHA-256 of studio access code; set on upload. */
+  ownerCodeHash?: string;
 };
 
 export type GallerySlide = {
@@ -30,4 +32,5 @@ export type GallerySlide = {
   variantId: string;
   url: string;
   originalUrl: string;
+  canDelete?: boolean;
 };

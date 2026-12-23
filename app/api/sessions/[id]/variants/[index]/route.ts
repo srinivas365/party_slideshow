@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import {
+  canManageSession,
+  resolveStudioAuthFromRequest,
+} from "@/lib/auth/studio-access";
 import { handleImageRouteError } from "@/lib/api/handle-image-route-error";
 import { generateRedCarpetImage } from "@/lib/image/generate";
 import { resolveVariantForSession } from "@/lib/prompts/red-carpet";
@@ -14,7 +18,7 @@ type RouteContext = {
   params: Promise<{ id: string; index: string }>;
 };
 
-export async function POST(_request: Request, context: RouteContext) {
+export async function POST(request: Request, context: RouteContext) {
   const { id: sessionId, index: indexRaw } = await context.params;
   const index = Number.parseInt(indexRaw, 10);
 
@@ -24,6 +28,13 @@ export async function POST(_request: Request, context: RouteContext) {
 
   try {
     const manifest = await readManifest(sessionId);
+    const auth = resolveStudioAuthFromRequest(request);
+    if (!canManageSession(manifest, auth?.employeeCode ?? null)) {
+      return NextResponse.json(
+        { error: "Not allowed to generate for this upload." },
+        { status: 403 },
+      );
+    }
     const variant = resolveVariantForSession(manifest, index);
     if (!variant) {
       return NextResponse.json({ error: "Invalid variant index." }, { status: 400 });

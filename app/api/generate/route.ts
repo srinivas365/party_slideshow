@@ -6,6 +6,10 @@ import {
   getRedCarpetVariantCount,
 } from "@/lib/config";
 import { handleImageRouteError } from "@/lib/api/handle-image-route-error";
+import {
+  hashEmployeeCode,
+  resolveStudioAuthFromRequest,
+} from "@/lib/auth/studio-access";
 import { pickRandomVariants } from "@/lib/prompts/red-carpet";
 import { createSession, pruneExpiredSessions } from "@/lib/sessions/store";
 
@@ -34,6 +38,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const auth = resolveStudioAuthFromRequest(request);
+    if (!auth) {
+      return NextResponse.json(
+        { error: "Studio access and a 4-digit employee code are required." },
+        { status: 401 },
+      );
+    }
+
     const buffer = Buffer.from(await file.arrayBuffer());
     const sessionId = randomUUID();
     const selected = pickRandomVariants(getRedCarpetVariantCount());
@@ -43,7 +55,13 @@ export async function POST(request: NextRequest) {
       variantId: v.id,
     }));
 
-    await createSession(sessionId, buffer, file.type, plannedVariants);
+    await createSession(
+      sessionId,
+      buffer,
+      file.type,
+      plannedVariants,
+      hashEmployeeCode(auth.employeeCode),
+    );
 
     return NextResponse.json({
       sessionId,

@@ -50,6 +50,7 @@ export async function blobCreateSession(
   originalBuffer: Buffer,
   originalMimeType: string,
   plannedVariants?: SessionPlannedVariant[],
+  ownerCodeHash?: string,
 ): Promise<void> {
   assertBlobStorageConfigured();
   const ext =
@@ -74,6 +75,7 @@ export async function blobCreateSession(
     originalFilename,
     images: [],
     ...(plannedVariants?.length ? { plannedVariants } : {}),
+    ...(ownerCodeHash ? { ownerCodeHash } : {}),
   };
   await put(
     blobPath(sessionId, "manifest.json"),

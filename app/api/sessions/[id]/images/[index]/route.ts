@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import {
+  canManageSession,
+  resolveStudioAuthFromRequest,
+} from "@/lib/auth/studio-access";
+import {
   contentTypeForFilename,
   deleteSessionImage,
   readManifest,
@@ -34,12 +38,21 @@ export async function GET(_request: Request, context: RouteContext) {
   });
 }
 
-export async function DELETE(_request: Request, context: RouteContext) {
+export async function DELETE(request: Request, context: RouteContext) {
   const { id, index: indexRaw } = await context.params;
   const index = Number.parseInt(indexRaw, 10);
 
   if (!(await sessionExists(id)) || !Number.isFinite(index)) {
     return NextResponse.json({ error: "Image not found." }, { status: 404 });
+  }
+
+  const manifest = await readManifest(id);
+  const auth = resolveStudioAuthFromRequest(request);
+  if (!canManageSession(manifest, auth?.employeeCode ?? null)) {
+    return NextResponse.json(
+      { error: "You can only delete your own photos." },
+      { status: 403 },
+    );
   }
 
   const removed = await deleteSessionImage(id, index);
