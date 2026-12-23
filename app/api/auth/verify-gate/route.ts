@@ -1,0 +1,40 @@
+import { NextResponse } from "next/server";
+import {
+  configuredUserAuthCode,
+  isValidUserAuthCode,
+} from "@/lib/auth/studio-access";
+
+type Body = { userAuthCode?: string };
+
+export async function POST(request: Request) {
+  if (!configuredUserAuthCode()) {
+    return NextResponse.json(
+      { error: "USER_AUTH_CODE is not configured on the server." },
+      { status: 503 },
+    );
+  }
+
+  let body: Body;
+  try {
+    body = (await request.json()) as Body;
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  const userAuthCode = body.userAuthCode?.trim() ?? "";
+  if (!userAuthCode) {
+    return NextResponse.json(
+      { error: "Enter the studio access code." },
+      { status: 400 },
+    );
+  }
+
+  if (!isValidUserAuthCode(userAuthCode)) {
+    return NextResponse.json(
+      { error: "Incorrect studio access code." },
+      { status: 401 },
+    );
+  }
+
+  return NextResponse.json({ ok: true });
+}
