@@ -1,3 +1,5 @@
+import StudioAccessGate from "@/components/StudioAccessGate";
+import { StudioAccessProvider } from "@/components/StudioAccessProvider";
 import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
@@ -23,7 +25,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${dmSans.variable} ${playfair.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <StudioAccessProvider>
+          <StudioAccessGate>{children}</StudioAccessGate>
+        </StudioAccessProvider>
+      </body>
     </html>
   );
 }

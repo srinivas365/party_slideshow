@@ -30,6 +30,14 @@ Open [http://localhost:3000](http://localhost:3000).
 | `GEMINI_IMAGE_MODEL` | Default `gemini-2.5-flash-image` |
 | `RED_CARPET_VARIANT_COUNT` | How many AI images per upload; each uses one random prompt from a fixed pool of 20 (default `4`) |
 | `SESSION_TTL_HOURS` | Hours before session files are pruned (default `24`) |
+| `USER_AUTH_CODE` | Shared studio gate code (checked before employee sign-in) |
+| `ADMIN_STUDIO_CODE` | 4-digit admin employee code; can delete any upload |
+| `STUDIO_CODE_PEPPER` | Optional secret mixed into hashed employee codes on sessions |
+
+## Studio access
+
+1. **Studio access code** — matches `USER_AUTH_CODE` on the server.  
+2. **Employee code** — 4 digits, stored in `localStorage` with the access code. Uploads are tied to that employee code; only the owner (or admin) can delete or regenerate. Admin uses the `ADMIN_STUDIO_CODE` employee code.
 
 ## Routes
 

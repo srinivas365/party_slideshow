@@ -1,10 +1,12 @@
 "use client";
 
+import { useStudioAccess } from "@/components/StudioAccessProvider";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import RedCarpetSlideshow, {
   type SlideshowImage,
 } from "@/components/RedCarpetSlideshow";
+import { studioFetch } from "@/lib/studio-session";
 
 type AllSessionsResponse = {
   totalImages: number;
@@ -17,6 +19,7 @@ export default function AllGalleryLoader({
 }: {
   startIndex?: number;
 }) {
+  const { session } = useStudioAccess();
   const [state, setState] = useState<"loading" | "ready" | "empty" | "error">(
     "loading",
   );
@@ -33,6 +36,14 @@ export default function AllGalleryLoader({
     };
   };
 
+  const loadGalleries = useCallback(async () => {
+    const res = await studioFetch(session, "/api/sessions");
+    const json = (await res.json()) as AllSessionsResponse;
+    if (!res.ok) throw new Error("load failed");
+    setData(json);
+    setState(json.totalImages > 0 ? "ready" : "empty");
+  }, [session]);
+
   async function handleDeleteImage(image: SlideshowImage) {
     setDeleteError(null);
     const sid = image.sessionId;
@@ -40,10 +51,15 @@ export default function AllGalleryLoader({
       setDeleteError("Could not delete this photo.");
       return;
     }
-    const res = await fetch(
+    const res = await studioFetch(
+      session,
       `/api/sessions/${sid}/images/${image.index}`,
       { method: "DELETE" },
     );
+    if (res.status === 403) {
+      setDeleteError("You can only delete your own photos.");
+      return;
+    }
     if (!res.ok) {
       setDeleteError("Could not delete this photo.");
       return;
@@ -61,7 +77,13 @@ export default function AllGalleryLoader({
 
   async function handleDeleteSession(sessionId: string) {
     setDeleteError(null);
-    const res = await fetch(`/api/sessions/${sessionId}`, { method: "DELETE" });
+    const res = await studioFetch(session, `/api/sessions/${sessionId}`, {
+      method: "DELETE",
+    });
+    if (res.status === 403) {
+      setDeleteError("You can only delete your own uploads.");
+      return;
+    }
     if (!res.ok) {
       setDeleteError("Could not delete this upload.");
       return;
@@ -81,16 +103,7 @@ export default function AllGalleryLoader({
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/sessions");
-        const json = (await res.json()) as AllSessionsResponse;
-        if (!res.ok) {
-          if (!cancelled) setState("error");
-          return;
-        }
-        if (!cancelled) {
-          setData(json);
-          setState(json.totalImages > 0 ? "ready" : "empty");
-        }
+        await loadGalleries();
       } catch {
         if (!cancelled) setState("error");
       }
@@ -98,7 +111,7 @@ export default function AllGalleryLoader({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [loadGalleries]);
 
   if (state === "loading") {
     return (

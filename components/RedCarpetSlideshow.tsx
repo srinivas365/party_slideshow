@@ -10,6 +10,7 @@ export type SlideshowImage = {
   url: string;
   sessionId?: string;
   originalUrl?: string;
+  canDelete?: boolean;
 };
 
 type Props = {
@@ -91,9 +92,11 @@ export default function RedCarpetSlideshow({
     headerRight ??
     (sessionId ? `Gallery ${sessionId.slice(0, 8)}…` : undefined);
 
-  const canDeleteImage = Boolean(onDeleteImage);
+  const canDeleteImage = Boolean(onDeleteImage && current.canDelete);
   const deleteSessionId = current.sessionId ?? sessionId;
-  const canDeleteSession = Boolean(onDeleteSession && deleteSessionId);
+  const showDeleteSession = Boolean(
+    onDeleteSession && deleteSessionId && current.canDelete,
+  );
 
   async function handleDeleteImage() {
     if (!onDeleteImage || deleteBusy) return;
@@ -213,7 +216,7 @@ export default function RedCarpetSlideshow({
             {deleteBusy ? "Removing…" : "Delete this look"}
           </button>
         ) : null}
-        {canDeleteSession ? (
+        {showDeleteSession ? (
           <button
             type="button"
             disabled={deleteBusy}

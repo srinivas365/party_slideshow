@@ -1,5 +1,7 @@
 "use client";
 
+import { useStudioAccess } from "@/components/StudioAccessProvider";
+import { studioFetch } from "@/lib/studio-session";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -17,6 +19,7 @@ type CreateSessionResponse = {
 };
 
 export default function UploadForm({ variantCount = 4 }: Props) {
+  const { session } = useStudioAccess();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -75,7 +78,7 @@ export default function UploadForm({ variantCount = 4 }: Props) {
     try {
       const body = new FormData();
       body.append("file", file);
-      const createRes = await fetch("/api/generate", {
+      const createRes = await studioFetch(session, "/api/generate", {
         method: "POST",
         body,
         signal: abort.signal,
@@ -93,7 +96,8 @@ export default function UploadForm({ variantCount = 4 }: Props) {
         setStepIndex(variant.index);
         setCurrentLabel(variant.label);
 
-        const genRes = await fetch(
+        const genRes = await studioFetch(
+          session,
           `/api/sessions/${sessionId}/variants/${variant.index}`,
           { method: "POST", signal: abort.signal },
         );
