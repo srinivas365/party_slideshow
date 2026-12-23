@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
   clearStudioSession,
+  getOrCreateDeviceId,
   loadStudioSession,
   saveStudioSession,
   type StudioSession,
@@ -19,11 +20,7 @@ import {
 type StudioAccessContextValue = {
   session: StudioSession | null;
   ready: boolean;
-  verifyGate: (userAuthCode: string) => Promise<{ ok: boolean; error?: string }>;
-  verifyEmployee: (
-    userAuthCode: string,
-    employeeCode: string,
-  ) => Promise<{ ok: boolean; error?: string }>;
+  signIn: (userAuthCode: string) => Promise<{ ok: boolean; error?: string }>;
   signOut: () => void;
 };
 
@@ -38,46 +35,31 @@ export function StudioAccessProvider({ children }: { children: ReactNode }) {
     setReady(true);
   }, []);
 
-  const verifyGate = useCallback(async (userAuthCode: string) => {
+  const signIn = useCallback(async (userAuthCode: string) => {
     const res = await fetch("/api/auth/verify-gate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userAuthCode }),
     });
-    const data = (await res.json()) as { ok?: boolean; error?: string };
-    if (!res.ok || !data.ok) {
+    const data = (await res.json()) as {
+      ok?: boolean;
+      role?: "user" | "admin";
+      error?: string;
+    };
+    if (!res.ok || !data.ok || !data.role) {
       return { ok: false, error: data.error ?? "Could not verify access code." };
     }
+    const deviceId = getOrCreateDeviceId();
+    const next: StudioSession = {
+      userAuthCode,
+      deviceId,
+      role: data.role,
+      verifiedAt: new Date().toISOString(),
+    };
+    saveStudioSession(next);
+    setSession(next);
     return { ok: true };
   }, []);
-
-  const verifyEmployee = useCallback(
-    async (userAuthCode: string, employeeCode: string) => {
-      const res = await fetch("/api/auth/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userAuthCode, employeeCode }),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        role?: "user" | "admin";
-        error?: string;
-      };
-      if (!res.ok || !data.ok || !data.role) {
-        return { ok: false, error: data.error ?? "Could not verify employee code." };
-      }
-      const next: StudioSession = {
-        userAuthCode,
-        employeeCode,
-        role: data.role,
-        verifiedAt: new Date().toISOString(),
-      };
-      saveStudioSession(next);
-      setSession(next);
-      return { ok: true };
-    },
-    [],
-  );
 
   const signOut = useCallback(() => {
     clearStudioSession();
@@ -85,8 +67,8 @@ export function StudioAccessProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ session, ready, verifyGate, verifyEmployee, signOut }),
-    [session, ready, verifyGate, verifyEmployee, signOut],
+    () => ({ session, ready, signIn, signOut }),
+    [session, ready, signIn, signOut],
   );
 
   return (

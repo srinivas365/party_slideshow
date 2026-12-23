@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import SixDigitCodeInput from "@/components/SixDigitCodeInput";
 import { useStudioAccess } from "@/components/StudioAccessProvider";
 
-type Step = "user-auth" | "employee";
-
 export default function StudioAccessGate({ children }: { children: ReactNode }) {
-  const { session, ready, verifyGate, verifyEmployee } = useStudioAccess();
-  const [step, setStep] = useState<Step>("user-auth");
+  const { session, ready, signIn } = useStudioAccess();
   const [userAuthCode, setUserAuthCode] = useState("");
-  const [employeeCode, setEmployeeCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,37 +26,17 @@ export default function StudioAccessGate({ children }: { children: ReactNode }) 
     return <>{children}</>;
   }
 
-  const onUserAuthSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!userAuthCode.trim()) {
-      setError("Enter the studio access code.");
+    if (!/^\d{6}$/.test(userAuthCode)) {
+      setError("Enter all 6 digits of the studio access code.");
       return;
     }
     setBusy(true);
     try {
-      const result = await verifyGate(userAuthCode.trim());
-      if (!result.ok) {
-        setError(result.error ?? "Incorrect access code.");
-        return;
-      }
-      setStep("employee");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const onEmployeeSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    if (!/^\d{4}$/.test(employeeCode)) {
-      setError("Enter exactly 4 digits for your employee code.");
-      return;
-    }
-    setBusy(true);
-    try {
-      const result = await verifyEmployee(userAuthCode.trim(), employeeCode);
-      if (!result.ok) setError(result.error ?? "Invalid employee code.");
+      const result = await signIn(userAuthCode.trim());
+      if (!result.ok) setError(result.error ?? "Incorrect access code.");
     } finally {
       setBusy(false);
     }
@@ -80,85 +57,36 @@ export default function StudioAccessGate({ children }: { children: ReactNode }) 
           id="studio-access-title"
           className="font-display mt-2 text-2xl font-semibold text-[var(--studio-cream)]"
         >
-          {step === "user-auth" ? "Studio access" : "Employee code"}
+          Studio access
         </h1>
         <p className="mt-2 text-sm text-[var(--studio-muted)]">
-          {step === "user-auth"
-            ? "Enter the shared studio access code to continue."
-            : "Enter your 4-digit employee code. You can only delete uploads tied to your code. Admins use the admin employee code."}
+          Enter the studio access code to upload photos. Only you (or an admin)
+          can delete your uploads from this browser.
         </p>
-
-        {step === "user-auth" ? (
-          <form onSubmit={(e) => void onUserAuthSubmit(e)} className="mt-6 space-y-4">
-            <input
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="Studio access code"
-              value={userAuthCode}
-              onChange={(e) => {
-                setUserAuthCode(e.target.value);
-                setError(null);
-              }}
-              className="w-full rounded-xl border border-[var(--studio-border)] bg-black/40 px-4 py-3 text-center text-lg text-[var(--studio-cream)] outline-none focus:border-[var(--studio-gold)]"
-            />
-            {error ? (
-              <p className="text-center text-sm text-[var(--studio-crimson-glow)]">
-                {error}
-              </p>
-            ) : null}
-            <button
-              type="submit"
-              disabled={busy || !userAuthCode.trim()}
-              className="spotlight-btn-primary w-full rounded-full py-3 text-sm disabled:opacity-50"
-            >
-              {busy ? "Verifying…" : "Continue"}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={(e) => void onEmployeeSubmit(e)} className="mt-6 space-y-4">
-            <input
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              maxLength={4}
-              pattern="\d{4}"
-              placeholder="0000"
-              value={employeeCode}
-              onChange={(e) => {
-                setEmployeeCode(e.target.value.replace(/\D/g, "").slice(0, 4));
-                setError(null);
-              }}
-              className="w-full rounded-xl border border-[var(--studio-border)] bg-black/40 px-4 py-3 text-center text-2xl tracking-[0.45em] text-[var(--studio-cream)] outline-none focus:border-[var(--studio-gold)]"
-            />
-            {error ? (
-              <p className="text-center text-sm text-[var(--studio-crimson-glow)]">
-                {error}
-              </p>
-            ) : null}
-            <button
-              type="submit"
-              disabled={busy || employeeCode.length !== 4}
-              className="spotlight-btn-primary w-full rounded-full py-3 text-sm disabled:opacity-50"
-            >
-              {busy ? "Signing in…" : "Enter studio"}
-            </button>
-            <button
-              type="button"
-              className="w-full text-xs text-[var(--studio-muted)] hover:text-[var(--studio-gold)]"
-              onClick={() => {
-                setStep("user-auth");
-                setEmployeeCode("");
-                setError(null);
-              }}
-            >
-              ← Back to access code
-            </button>
-          </form>
-        )}
-
+        <form onSubmit={(e) => void onSubmit(e)} className="mt-6 space-y-4">
+          <SixDigitCodeInput
+            value={userAuthCode}
+            disabled={busy}
+            onChange={(next) => {
+              setUserAuthCode(next);
+              setError(null);
+            }}
+          />
+          {error ? (
+            <p className="text-center text-sm text-[var(--studio-crimson-glow)]">
+              {error}
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            disabled={busy || userAuthCode.length !== 6}
+            className="spotlight-btn-primary w-full rounded-full py-3 text-sm disabled:opacity-50"
+          >
+            {busy ? "Verifying…" : "Continue"}
+          </button>
+        </form>
         <p className="mt-4 text-center text-xs text-[var(--studio-muted)]">
-          Saved on this device until you choose Change code.
+          Your session is saved on this browser until you change code.
         </p>
       </div>
     </div>

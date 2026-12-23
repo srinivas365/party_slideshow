@@ -7,24 +7,17 @@ export default function StudioSessionBar() {
   if (!session) return null;
 
   return (
-    <div className="flex w-full max-w-3xl justify-end px-4 pb-2 pt-4 text-xs text-[var(--studio-muted)]">
+    <div className="flex w-full max-w-3xl flex-wrap items-center justify-end gap-x-3 gap-y-1 px-4 pb-2 pt-4 text-xs text-[var(--studio-muted)]">
       <span>
         Access <span className="text-[var(--studio-cream)]">{session.userAuthCode}</span>
-        {" · "}
-        {session.role === "admin" ? (
-          <span className="text-[var(--studio-gold)]">
-            admin employee {session.employeeCode}
-          </span>
-        ) : (
-          <span>
-            employee <span className="text-[var(--studio-cream)]">{session.employeeCode}</span>
-          </span>
-        )}
       </span>
+      {session.role === "admin" ? (
+        <span className="text-[var(--studio-gold)]">admin</span>
+      ) : null}
       <button
         type="button"
         onClick={signOut}
-        className="ml-3 text-[var(--studio-gold)] hover:underline"
+        className="text-[var(--studio-gold)] hover:underline"
       >
         Change code
       </button>
