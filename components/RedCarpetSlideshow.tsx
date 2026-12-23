@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type SlideshowImage = {
   id: string;
@@ -40,9 +40,14 @@ export default function RedCarpetSlideshow({
   const [index, setIndex] = useState(initialIndex);
   const [playing, setPlaying] = useState(true);
   const [deleteBusy, setDeleteBusy] = useState(false);
+  const activeImageIdRef = useRef<string | null>(null);
 
   const count = images.length;
   const current = images[index];
+
+  useEffect(() => {
+    if (current?.id) activeImageIdRef.current = current.id;
+  }, [current?.id]);
 
   const go = useCallback(
     (delta: number) => {
@@ -66,9 +71,17 @@ export default function RedCarpetSlideshow({
   }, [go]);
 
   useEffect(() => {
-    if (!count) return;
-    setIndex((i) => Math.min(i, count - 1));
-  }, [count]);
+    if (!images.length) return;
+    const pinned = activeImageIdRef.current;
+    if (pinned) {
+      const found = images.findIndex((img) => img.id === pinned);
+      if (found >= 0) {
+        setIndex(found);
+        return;
+      }
+    }
+    setIndex((i) => Math.min(i, Math.max(0, images.length - 1)));
+  }, [images]);
 
   useEffect(() => {
     if (!playing || count <= 1) return;
