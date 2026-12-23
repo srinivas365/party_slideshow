@@ -1,11 +1,13 @@
 "use client";
 
+import CameraCapture from "@/components/CameraCapture";
 import { useStudioAccess } from "@/components/StudioAccessProvider";
 import { studioFetch } from "@/lib/studio-session";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type VariantMeta = { index: number; label: string };
+type SourceMode = "gallery" | "camera";
 
 type Props = {
   variantCount?: number;
@@ -23,6 +25,7 @@ export default function UploadForm({ variantCount = 4 }: Props) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const [sourceMode, setSourceMode] = useState<SourceMode>("gallery");
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -62,7 +65,10 @@ export default function UploadForm({ variantCount = 4 }: Props) {
     e.preventDefault();
     setDragging(false);
     const f = e.dataTransfer.files[0];
-    if (f) pickFile(f);
+    if (f) {
+      setSourceMode("gallery");
+      pickFile(f);
+    }
   };
 
   const onSubmit = async () => {
@@ -107,7 +113,7 @@ export default function UploadForm({ variantCount = 4 }: Props) {
         }
       }
 
-      router.push("/show/all");
+      router.push("/show/mine");
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") return;
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -126,55 +132,95 @@ export default function UploadForm({ variantCount = 4 }: Props) {
   const elapsed =
     minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
 
+  const modeButtonClass = (mode: SourceMode) =>
+    `flex-1 rounded-full px-3 py-2 text-sm transition ${
+      sourceMode === mode
+        ? "bg-[var(--studio-gold)]/20 text-[var(--studio-cream)] ring-1 ring-[var(--studio-gold)]"
+        : "text-[var(--studio-muted)] hover:text-[var(--studio-cream)]"
+    }`;
+
   return (
     <div className="w-full max-w-xl space-y-6">
       <div
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
-        }}
-        onClick={() => inputRef.current?.click()}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-        className={`cursor-pointer rounded-xl border-2 border-dashed px-6 py-10 text-center transition-all ${
-          dragging
-            ? "spotlight-dropzone-active border-[var(--studio-gold)]"
-            : "border-[var(--studio-border)] bg-black/20 hover:border-[var(--studio-border-strong)]"
-        }`}
+        role="group"
+        aria-label="Photo source"
+        className="flex gap-2 rounded-full border border-[var(--studio-border)] bg-black/30 p-1"
       >
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="hidden"
-          onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-        />
-        {previewUrl ? (
-          <div className="space-y-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={previewUrl}
-              alt="Upload preview"
-              className="mx-auto max-h-64 rounded-lg object-contain shadow-sm"
-            />
-            <p className="text-sm text-[var(--studio-muted)]">
-              Tap or drop to replace
-            </p>
-          </div>
-        ) : (
+        <button
+          type="button"
+          className={modeButtonClass("gallery")}
+          onClick={() => setSourceMode("gallery")}
+          disabled={loading}
+        >
+          Gallery upload
+        </button>
+        <button
+          type="button"
+          className={modeButtonClass("camera")}
+          onClick={() => setSourceMode("camera")}
+          disabled={loading}
+        >
+          Camera
+        </button>
+      </div>
+
+      {previewUrl ? (
+        <div className="space-y-3 rounded-xl border border-[var(--studio-border)] bg-black/20 px-6 py-6 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={previewUrl}
+            alt="Selected photo preview"
+            className="mx-auto max-h-64 rounded-lg object-contain shadow-sm"
+          />
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => pickFile(null)}
+            className="text-sm text-[var(--studio-gold)] hover:underline"
+          >
+            Choose a different photo
+          </button>
+        </div>
+      ) : sourceMode === "gallery" ? (
+        <div
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
+          }}
+          onClick={() => inputRef.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+          className={`cursor-pointer rounded-xl border-2 border-dashed px-6 py-10 text-center transition-all ${
+            dragging
+              ? "spotlight-dropzone-active border-[var(--studio-gold)]"
+              : "border-[var(--studio-border)] bg-black/20 hover:border-[var(--studio-border-strong)]"
+          }`}
+        >
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+          />
           <div className="space-y-2 text-[var(--studio-muted)]">
             <p className="text-lg font-medium text-[var(--studio-cream)]">
               Drop your photo in the spotlight
             </p>
             <p className="text-sm">JPEG, PNG, or WebP · up to 10 MB</p>
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <CameraCapture
+          disabled={loading}
+          onCapture={(captured) => pickFile(captured)}
+        />
+      )}
 
       <p className="text-center text-xs leading-relaxed text-[var(--studio-muted)]">
         AI creates {variantCount} stylized look{variantCount === 1 ? "" : "s"} —
