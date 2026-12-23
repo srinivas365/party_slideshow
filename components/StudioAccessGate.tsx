@@ -91,7 +91,8 @@ export default function StudioAccessGate({ children }: { children: ReactNode }) 
         {step === "user-auth" ? (
           <form onSubmit={(e) => void onUserAuthSubmit(e)} className="mt-6 space-y-4">
             <input
-              type="password"
+              type="text"
+              inputMode="numeric"
               autoComplete="off"
               placeholder="Studio access code"
               value={userAuthCode}
@@ -117,12 +118,12 @@ export default function StudioAccessGate({ children }: { children: ReactNode }) 
         ) : (
           <form onSubmit={(e) => void onEmployeeSubmit(e)} className="mt-6 space-y-4">
             <input
-              type="password"
+              type="text"
               inputMode="numeric"
               autoComplete="off"
               maxLength={4}
               pattern="\d{4}"
-              placeholder="••••"
+              placeholder="0000"
               value={employeeCode}
               onChange={(e) => {
                 setEmployeeCode(e.target.value.replace(/\D/g, "").slice(0, 4));

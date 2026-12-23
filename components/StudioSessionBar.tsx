@@ -9,11 +9,16 @@ export default function StudioSessionBar() {
   return (
     <div className="flex w-full max-w-3xl justify-end px-4 pb-2 pt-4 text-xs text-[var(--studio-muted)]">
       <span>
-        Signed in{" "}
+        Access <span className="text-[var(--studio-cream)]">{session.userAuthCode}</span>
+        {" · "}
         {session.role === "admin" ? (
-          <span className="text-[var(--studio-gold)]">(admin)</span>
+          <span className="text-[var(--studio-gold)]">
+            admin employee {session.employeeCode}
+          </span>
         ) : (
-          <span>· employee ••••{session.employeeCode.slice(-2)}</span>
+          <span>
+            employee <span className="text-[var(--studio-cream)]">{session.employeeCode}</span>
+          </span>
         )}
       </span>
       <button
