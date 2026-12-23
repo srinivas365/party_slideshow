@@ -8,7 +8,7 @@ export type RedCarpetVariant = {
   prompt: string;
 };
 
-const COMMON_SUFFIX = `Preserve the original facial identities, age, skin tone, body proportions, and number of people. Avoid excessive retouching, extravagant accessories, artificial-looking skin, and unrealistic body transformations. Produce a photorealistic, high-quality photograph.`;
+const COMMON_SUFFIX = `Keep every person from the upload instantly recognizable: same face, age, skin tone, body proportions, and head count — do not add, remove, or merge people. Elevate them into believable A-list Hollywood movie stars: couture styling, confident star power, magazine-cover presence. Do not imitate or name any specific real celebrity. Photorealistic, ultra-high-end celebrity photography — rich detail, cinematic color, no plastic skin.`;
 
 /** Fixed catalog size; each generated image uses one randomly chosen prompt from this pool. */
 export const RED_CARPET_PROMPT_POOL_SIZE = 19;
@@ -16,116 +16,116 @@ export const RED_CARPET_PROMPT_POOL_SIZE = 19;
 export const RED_CARPET_VARIANTS: RedCarpetVariant[] = [
   {
     id: "classic-red-carpet",
-    label: "Classic Red Carpet",
-    prompt: `Transform the uploaded photo into a realistic movie premiere red-carpet photograph. Dress the people in stylish, semi-formal outfits with a red carpet, simple event backdrop, and soft camera flashes. Preserve their facial features, skin tones, and natural expressions. Keep the atmosphere elegant yet approachable.
+    label: "Hollywood Premiere",
+    prompt: `Transform the uploaded photo into a blockbuster Hollywood movie premiere red-carpet moment. Dress everyone in show-stopping designer gowns and tailored tuxedos, diamond-level jewelry, flawless glam hair and makeup. Crimson carpet, brass stanchions, screaming paparazzi flashes, towering marquee glow — pure movie-star arrival energy.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "film-festival-arrival",
-    label: "Film Festival Arrival",
-    prompt: `Transform the uploaded photo into a candid celebrity arrival at a film festival. Use smart-casual outfits, a modest red carpet, photographers in the background, and natural evening lighting. Maintain everyone's original identity and create a relaxed, confident appearance.
+    label: "Cannes Arrival",
+    prompt: `Transform the uploaded photo into an ultra-glamorous Cannes Film Festival red-carpet arrival at the Palais. Haute couture fashion, Riviera evening light, Mediterranean elegance, velvet ropes, banks of photographers, and the confident poise of global cinema royalty.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "magazine-portrait",
-    label: "Magazine Portrait",
-    prompt: `Transform the uploaded photo into a contemporary entertainment magazine photoshoot. Use modern, understated fashion, a neutral studio backdrop, warm lighting, and natural poses. Make the people look stylish and confident without excessive makeup, jewellery, or extravagant clothing.
+    label: "Vanity Fair Cover",
+    prompt: `Transform the uploaded photo into a Vanity Fair–style Hollywood cover shoot. Luxe designer wardrobe, sculpted lighting, rich jewel tones, subtle smoke or satin backdrop, poses that radiate wealth, fame, and effortless star charisma — editorial perfection.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "celebrity-awards-night",
-    label: "Celebrity Awards Night",
-    prompt: `Transform the uploaded photo into a realistic awards-night photograph. Dress the people in tasteful party wear, with a crimson carpet, subtle stage lighting, and an elegant event entrance. Capture a cheerful, candid moment that feels authentic rather than overly glamorous.
+    label: "Oscar Night",
+    prompt: `Transform the uploaded photo into a black-tie Academy Awards–level arrival. Museum-worthy evening wear, statement jewelry, deep crimson carpet, golden uplighting, limousine-drop grandeur, and the joy of a career-defining Hollywood night.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "charity-gala",
-    label: "Charity Gala",
-    prompt: `Transform the uploaded photo into a refined charity gala arrival. Use polished semi-formal attire, a short burgundy carpet, soft uplighting, and a simple branded step-and-repeat backdrop (no readable logos). Keep faces natural and expressions warm and approachable.
+    label: "Met Gala Evening",
+    prompt: `Transform the uploaded photo into a Met Gala–inspired fundraising gala arrival. Avant-garde couture, bold fashion statements, museum steps, dramatic flash bulbs, art-world meets Hollywood wealth — unapologetically extravagant and famous.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "tv-awards-lobby",
-    label: "TV Awards Lobby",
-    prompt: `Transform the uploaded photo into a television awards show lobby moment. Smart evening wear, carpeted aisle, muted camera lights, and velvet ropes in the background. Casual confident poses as if pausing for photographers before entering the venue.
+    label: "Golden Globes Lobby",
+    prompt: `Transform the uploaded photo into an awards-season ballroom lobby moment worthy of the Golden Globes. Liquid-silk dresses, sharp tuxedos, champagne glow, palm installations, and the polished charm of television and film elite mingling before the show.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "press-junket",
-    label: "Press Junket",
-    prompt: `Transform the uploaded photo into a press junket portrait setup. Contemporary business-casual to semi-formal clothing, neutral interview backdrop, soft key light and gentle fill. Friendly, conversational expressions like mid-interview publicity stills.
+    label: "Studio Portrait",
+    prompt: `Transform the uploaded photo into a major-studio blockbuster press portrait. Star-grade wardrobe, manicured publicity styling, luxury hotel or soundstage backdrop, beauty-dish lighting — the cast looks like the highest-paid names on the marquee.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "rooftop-premiere",
-    label: "Rooftop Premiere",
-    prompt: `Transform the uploaded photo into an evening rooftop premiere party. Stylish cocktail attire, city lights bokeh behind, modest red runner and glass railings. Natural skin and relaxed celebratory mood at golden blue hour.
+    label: "LA Rooftop Premiere",
+    prompt: `Transform the uploaded photo into an exclusive Los Angeles rooftop movie premiere. Designer cocktail and evening wear, skyline bokeh, velvet lounge decor, champagne sparkle, and the magnetic aura of Hollywood power players at sunset.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "indie-screening",
-    label: "Indie Screening",
-    prompt: `Transform the uploaded photo into an independent film screening arrival. Understated fashionable clothing, narrow red carpet outside a classic cinema, string lights and a small crowd blurred behind. Authentic documentary-style photography feel.
+    label: "Sundance Spotlight",
+    prompt: `Transform the uploaded photo into a Sundance Film Festival standout premiere — indie credibility with A-list styling. Elevated chic layers, park City mountain-night atmosphere, intimate carpet, and the glow of tomorrow's Hollywood breakouts turned stars.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "documentary-festival",
-    label: "Documentary Festival",
-    prompt: `Transform the uploaded photo into a documentary film festival entrance. Smart-casual layers, subdued carpet, festival signage shapes without readable text, overcast or soft daylight. Honest, editorial candid energy.
+    label: "Venice Lido",
+    prompt: `Transform the uploaded photo into a Venice Film Festival Lido red-carpet moment. Old-world European glamour, refined couture, lagoon twilight, ornate venue lights, and the aura of serious cinema royalty on the world stage.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "streaming-launch",
-    label: "Streaming Launch",
-    prompt: `Transform the uploaded photo into a modern streaming series launch event. Trendy but not extreme outfits, LED accent wall with abstract color gradients (no logos), photo-lounge lighting. Confident red-carpet stance without stiff posing.
+    label: "Streaming World Premiere",
+    prompt: `Transform the uploaded photo into a billion-dollar streaming series world premiere. Futuristic luxury fashion, LED cathedral walls, neon glamour, bodyguards and press wall blur — global superstar talent unveiling their next hit show.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "step-and-repeat",
-    label: "Step-and-Repeat",
-    prompt: `Transform the uploaded photo into a classic step-and-repeat red-carpet photo. Semi-formal premiere outfits, repeating geometric press wall pattern, balanced flash lighting from both sides. Sharp focus on subjects, soft background blur.
+    label: "Paparazzi Wall",
+    prompt: `Transform the uploaded photo into a high-voltage step-and-repeat celebrity photo. Flash bursts from every angle, couture premiere outfits, press-wall geometry (no readable logos), telephoto compression — front-page tabloid meets prestige Hollywood.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "golden-hour-premiere",
-    label: "Golden Hour Premiere",
-    prompt: `Transform the uploaded photo into an outdoor movie premiere at sunset. Warm golden-hour light on faces, light formal wear, carpet and stanchions, palm or urban skyline softly out of focus. Natural smiles and minimal retouching.
+    label: "Château Marmont Glow",
+    prompt: `Transform the uploaded photo into an Old Hollywood golden-hour premiere outside a legendary LA hotel. Sun-kissed skin on designer silk and satin, vintage limousine hint, warm film-star lighting, timeless Tinseltown mystique.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "winter-awards-arrival",
-    label: "Winter Awards Arrival",
-    prompt: `Transform the uploaded photo into a winter awards-season arrival. Elegant coats over evening wear, breath of cold air feel, carpet under marquee lights, valets and guests blurred in background. Cozy glamorous but realistic winter premiere.
+    label: "Winter Awards Season",
+    prompt: `Transform the uploaded photo into peak winter awards-season arrival under heated marquee lights. Fur-trimmed couture coats over gowns and tuxedos, jewel flashes, valet carpet, breath in cold air — billionaire glam in January.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "summer-festival-casual",
-    label: "Summer Festival Casual",
-    prompt: `Transform the uploaded photo into a summer open-air film festival arrival. Breezy smart-casual outfits, shorter carpet on grass or boardwalk, bright daylight with open shade on faces. Easy, sunlit confidence.
+    label: "Monte Carlo Summer",
+    prompt: `Transform the uploaded photo into a Monte Carlo summer film gala on the Riviera. Yacht-club luxury, white dinner jackets and flowing designer resort couture, Mediterranean sun, yacht masts and casino lights — European movie-star summer.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "talk-show-green-room",
-    label: "Talk Show Green Room",
-    prompt: `Transform the uploaded photo into a late-night talk show green room portrait. Modern tailored outfits, plush sofa or muted studio wall, warm tungsten-friendly lighting. Relaxed seated or standing pose like pre-show publicity.
+    label: "Late Night Stardom",
+    prompt: `Transform the uploaded photo into a pre–late-night-show green room portrait. Tailored designer suits and sleek dresses, immaculate grooming, plush Hollywood studio décor, warm key light — guests who own the couch and the ratings.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "fashion-week-sidewalk",
-    label: "Fashion Week Sidewalk",
-    prompt: `Transform the uploaded photo into a fashion-week sidewalk moment outside a venue. Contemporary understated runway-adjacent fashion (not runway extreme), photographers at a distance, urban curb and carpet snippet. Effortless street-style confidence.
+    label: "Paris Fashion Week",
+    prompt: `Transform the uploaded photo into Paris Fashion Week celebrity front-row energy captured street-side. Head-to-toe runway couture, statement bags and sunglasses, paparazzi frenzy, Haussmann architecture — fashion royalty and Hollywood crossed.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "movie-photocall",
-    label: "Movie Photocall",
-    prompt: `Transform the uploaded photo into an official movie photocall. Coordinated semi-formal looks, simple studio cyclorama or muted color backdrop, even softbox lighting. Group-friendly framing with everyone clearly recognizable.
+    label: "Franchise Photocall",
+    prompt: `Transform the uploaded photo into a global franchise blockbuster photocall. Matching superstar styling for the entire cast, massive studio backdrop (no readable titles), battalion of photographers — billion-dollar box-office faces united.
 ${COMMON_SUFFIX}`,
   },
   {
     id: "critics-screening",
-    label: "Critics Screening",
-    prompt: `Transform the uploaded photo into an intimate critics screening reception. Cocktail attire, small velvet rope and modest carpet in a art-house lobby, wine-hour ambient light. Sophisticated, low-key premiere atmosphere.
+    label: "BAFTA Soirée",
+    prompt: `Transform the uploaded photo into an intimate BAFTA-style soirée arrival. British tailoring and elegant gowns, low golden lobby light, velvet rope, whispered prestige — critically adored Hollywood royalty at their most refined.
 ${COMMON_SUFFIX}`,
   },
 ];
